@@ -68,12 +68,14 @@ final class ExecutableArguments
         $methodNamedArguments = [];
 
         foreach ($parameters as $parameter) {
+            if ($parameter->isVariadic()) {
+                break;
+            }
+
             $name = $parameter->getName();
 
             if (array_key_exists($name, $this->arguments)) {
-                $methodNamedArguments[] = $this->arguments[$name];
-            } else {
-                break;
+                $methodNamedArguments[$name] = $this->arguments[$name];
             }
         }
 
