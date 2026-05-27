@@ -2,6 +2,10 @@
 
 All notable changes to `laravel-executable` will be documented in this file.
 
+## v1.3.1 - 2026-05-27
+
+- Fix named arguments being silently dropped after a skipped optional parameter
+
 ## v1.3.0 - 2026-05-08
 
 - Add support for Laravel 13 queue attributes (`#[Tries]`, `#[Timeout]`, `#[Backoff]`, `#[Queue]`, `#[Connection]`, `#[Delay]`, `#[MaxExceptions]`, `#[FailOnTimeout]`, `#[DeleteWhenMissingModels]`, `#[UniqueFor]`, `#[WithoutRelations]`)
