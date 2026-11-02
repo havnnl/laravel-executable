@@ -55,6 +55,8 @@ class ExecutableJob implements ShouldQueue
 
     protected string $executableClass;
 
+    protected bool $refreshRetryUntil = true;
+
     public function __construct(protected object $executable, protected ExecutableArguments $arguments, ?QueueableConfig $config)
     {
         $this->executableClass = get_class($executable);
@@ -90,6 +92,18 @@ class ExecutableJob implements ShouldQueue
     public function displayName(): string
     {
         return $this->displayName ?: $this->executableClass();
+    }
+
+    /**
+     * Laravel's queue:retry only refreshes the expiration of a failed
+     * job through this method, so the executable's retryUntil() is
+     * called again, unless the caller overrode it on dispatch.
+     */
+    public function retryUntil(): DateTimeInterface|int|null
+    {
+        return $this->refreshRetryUntil && method_exists($this->executable, 'retryUntil')
+            ? $this->arguments->callOn($this->executable, 'retryUntil')
+            : $this->retryUntil;
     }
 
     /**
@@ -166,6 +180,7 @@ class ExecutableJob implements ShouldQueue
         $this->displayName = $config->displayName;
         $this->tries = $config->tries;
         $this->retryUntil = $config->retryUntil;
+        $this->refreshRetryUntil = $config->refreshRetryUntil;
         $this->backoff = $config->backoff;
         $this->maxExceptions = $config->maxExceptions;
         $this->timeout = $config->timeout;

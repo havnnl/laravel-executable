@@ -150,6 +150,8 @@ final class QueueableJobBuilder
 
             $config->{$configMethod}(...$arguments);
         }
+
+        $config->refreshRetryUntil = ! array_key_exists('shouldRetryUntil', $this->invocationCalls);
     }
 
     private function readProperty(string $property): mixed

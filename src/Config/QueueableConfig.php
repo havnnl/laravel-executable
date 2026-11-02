@@ -11,6 +11,11 @@ use UnitEnum;
 final class QueueableConfig
 {
     /**
+     * @internal Whether a retried job resolves retryUntil from the executable again
+     */
+    public bool $refreshRetryUntil = true;
+
+    /**
      * @param  array<int, int>|int|null  $backoff
      * @param  array<int, object>  $chain
      * @param  array<int, int>|DateInterval|DateTimeInterface|int|null  $delay
