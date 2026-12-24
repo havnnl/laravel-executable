@@ -87,3 +87,20 @@ describe('execute() called with an unknown named argument', function () {
             ->not->toThrow(Error::class);
     });
 });
+
+describe('execute() called with a named argument that overwrites a positional one', function () {
+    it('throws', function (Closure $pendingExecution) {
+        expect(fn () => $pendingExecution()->execute('A', first: 'B'))
+            ->toThrow(Error::class, 'Named parameter $first overwrites previous argument');
+    })->with([
+        'sync' => fn () => OptionalParamsExecutable::sync(),
+        'queue' => fn () => OptionalParamsExecutable::onQueue(),
+        'prepare' => fn () => OptionalParamsExecutable::prepare(),
+        'test' => fn () => OptionalParamsExecutable::test(),
+    ]);
+
+    it('throws when execute has a variadic parameter', function () {
+        expect(fn () => OptionalParamsWithVariadicExecutable::sync()->execute('A', 'B', 'C', second: 'D'))
+            ->toThrow(Error::class, 'Named parameter $second overwrites previous argument');
+    });
+});

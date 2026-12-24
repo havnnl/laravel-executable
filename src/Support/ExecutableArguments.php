@@ -43,6 +43,10 @@ final class ExecutableArguments
             $name = $executeParameter->getName();
 
             if (array_key_exists($name, $arguments)) {
+                if ($positionalArguments) {
+                    throw new Error('Named parameter $'.$name.' overwrites previous argument');
+                }
+
                 $resolved[$name] = $arguments[$name];
             } elseif ($positionalArguments) {
                 $resolved[$name] = array_shift($positionalArguments);
