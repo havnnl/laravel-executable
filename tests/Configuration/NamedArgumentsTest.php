@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Havn\Executable\Jobs\ExecutableJob;
 use Illuminate\Support\Facades\Queue;
+use Workbench\App\Executables\DynamicInjection\FullSignatureExecutable;
 use Workbench\App\Executables\OptionalParamsExecutable;
 use Workbench\App\Executables\OptionalParamsWithVariadicExecutable;
 
@@ -54,5 +55,35 @@ describe('execute() argument resolution with named args and gaps', function () {
         $result = OptionalParamsWithVariadicExecutable::sync()->execute(second: 'B');
 
         expect($result)->toBe('d1|B|');
+    });
+});
+
+describe('execute() called with an unknown named argument', function () {
+    it('throws when an optional parameter is misnamed', function (Closure $pendingExecution) {
+        expect(fn () => $pendingExecution()->execute(first: 'F', secondd: 'B'))
+            ->toThrow(Error::class, 'Unknown named parameter $secondd');
+    })->with([
+        'sync' => fn () => OptionalParamsExecutable::sync(),
+        'queue' => fn () => OptionalParamsExecutable::onQueue(),
+        'prepare' => fn () => OptionalParamsExecutable::prepare(),
+        'test' => fn () => OptionalParamsExecutable::test(),
+    ]);
+
+    it('throws when a required parameter is misnamed', function () {
+        expect(fn () => FullSignatureExecutable::sync()->execute(orderIdd: 'ORD-1', amount: 100))
+            ->toThrow(Error::class, 'Unknown named parameter $orderIdd');
+    });
+
+    it('does not push a job', function () {
+        Queue::fake();
+
+        expect(fn () => OptionalParamsExecutable::onQueue()->execute(secondd: 'B'))->toThrow(Error::class);
+
+        Queue::assertNothingPushed();
+    });
+
+    it('does not throw when execute has a variadic parameter', function () {
+        expect(fn () => OptionalParamsWithVariadicExecutable::sync()->execute(first: 'F', extra: 'E'))
+            ->not->toThrow(Error::class);
     });
 });

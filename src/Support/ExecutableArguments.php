@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Havn\Executable\Support;
 
+use Error;
 use Illuminate\Queue\SerializesAndRestoresModelIdentifiers;
 use ReflectionMethod;
 use RuntimeException;
@@ -21,7 +22,7 @@ final class ExecutableArguments
     private function __construct(private array $arguments) {}
 
     /**
-     * @param  array<int, mixed>  $arguments
+     * @param  array<int|string, mixed>  $arguments
      */
     public static function resolve(object $executable, array $arguments): self
     {
@@ -29,12 +30,12 @@ final class ExecutableArguments
             throw new RuntimeException('Executable must have an execute() method.');
         }
 
-        $executeParameters = (new ReflectionMethod($executable, 'execute'))->getParameters();
+        $executeMethod = new ReflectionMethod($executable, 'execute');
 
         $resolved = [];
         $positionalArguments = array_values(array_filter($arguments, is_int(...), ARRAY_FILTER_USE_KEY));
 
-        foreach ($executeParameters as $executeParameter) {
+        foreach ($executeMethod->getParameters() as $executeParameter) {
             if ($executeParameter->isVariadic()) {
                 break;
             }
@@ -45,6 +46,14 @@ final class ExecutableArguments
                 $resolved[$name] = $arguments[$name];
             } elseif ($positionalArguments) {
                 $resolved[$name] = array_shift($positionalArguments);
+            }
+        }
+
+        if (! $executeMethod->isVariadic()) {
+            foreach (array_keys(array_diff_key($arguments, $resolved)) as $name) {
+                if (is_string($name)) {
+                    throw new Error('Unknown named parameter $'.$name);
+                }
             }
         }
 
