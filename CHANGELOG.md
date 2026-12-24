@@ -2,6 +2,12 @@
 
 All notable changes to `laravel-executable` will be documented in this file.
 
+## v1.3.2 - 2026-12-24
+
+- Fix retried jobs failing immediately when `retryUntil()` had expired
+- Fix unknown named arguments being silently ignored by `execute()` instead of throwing an error
+- Fix duplicate named arguments silently shifting positional ones in `execute()` instead of throwing an error
+
 ## v1.3.1 - 2026-05-27
 
 - Fix named arguments being silently dropped after a skipped optional parameter
